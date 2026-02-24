@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  WISE CONSULT — Enterprise Management Platform                   ║
+  ║  Version: 2.0.0  —  Refined Single-File Architecture            ║
+  ║  © 2025 WISE Consult. A Member of the Verified Group.           ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WISE Consult — Enterprise management systems, digital infrastructure, and compliance services for institutions across Africa.">
+  <title>WISE Consult — Enterprise Management Platform</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       DESIGN SYSTEM TOKENS
+    ══════════════════════════════════════════════════════════════ */
+    :root {
+      --c-primary:        #E8601A;
+      --c-primary-dark:   #c94e0f;
+      --c-primary-soft:   rgba(232,96,26,0.09);
+      --c-primary-glow:   rgba(232,96,26,0.18);
+      --c-secondary:      #4A0C0C;
+      --c-secondary-dk:   #300808;
+      --c-secondary-lt:   #6B1414;
+      --c-accent:         #F2B13A;
+      --c-accent-soft:    rgba(242,177,58,0.1);
+      --c-green:          #2ECC8A;
+      --c-text:           #1C1109;
+      --c-text-muted:     #5A3D2E;
+      --c-text-light:     #8A6455;
+      --c-bg:             #F7F3EF;
+      --c-bg-warm:        #FBF8F4;
+      --c-white:          #ffffff;
+      --c-border:         rgba(74,12,12,0.1);
+      --c-border-light:   rgba(28,17,9,0.07);
+
+      --shadow-sm:   0 1px 6px rgba(28,17,9,0.06);
+      --shadow-md:   0 4px 20px rgba(28,17,9,0.09);
+      --shadow-lg:   0 12px 40px rgba(28,17,9,0.13);
+      --shadow-xl:   0 24px 64px rgba(28,17,9,0.17);
+      --shadow-glow: 0 8px 40px rgba(232,96,26,0.25);
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', -apple-system, sans-serif;
+      --font-mono:    'DM Mono', monospace;
+
+      --r-sm:   6px;
+      --r-md:   12px;
+      --r-lg:   20px;
+      --r-xl:   32px;
+      --r-2xl:  48px;
+      --r-pill: 999px;
+
+      --t-fast:   0.15s ease;
+      --t-base:   0.28s cubic-bezier(0.4,0,0.2,1);
+      --t-slow:   0.5s cubic-bezier(0.4,0,0.2,1);
+      --t-spring: 0.55s cubic-bezier(0.34,1.56,0.64,1);
+
+      --nav-h: 74px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-body);
+      background: var(--c-bg);
+      color: var(--c-text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--font-body); cursor: pointer; border: none; background: none; }
+    ul, ol { list-style: none; }
+    input, textarea, select { font-family: var(--font-body); }
+    :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 3px; border-radius: var(--r-sm); }
+
+    /* ══════════════════════════════════════════════════════════════
+       LAYOUT UTILITIES
+    ══════════════════════════════════════════════════════════════ */
+    .container        { width: min(100%, 1240px); margin-inline: auto; padding-inline: 2rem; }
+    .container--narrow { width: min(100%, 840px); margin-inline: auto; padding-inline: 2rem; }
+    .container--wide  { width: min(100%, 1440px); margin-inline: auto; padding-inline: 2rem; }
+    .section          { padding-block: 6rem; }
+    .section--sm      { padding-block: 3.5rem; }
+    .section--lg      { padding-block: 9rem; }
+    .section--dark    { background: var(--c-secondary); }
+    .section--darker  { background: var(--c-secondary-dk); }
+    .section--white   { background: var(--c-white); }
+    .section--bg      { background: var(--c-bg); }
+    .section--warm    { background: var(--c-bg-warm); }
+
+    /* ══════════════════════════════════════════════════════════════
+       TYPOGRAPHY
+    ══════════════════════════════════════════════════════════════ */
+    .t-display-xl {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6.5vw, 6rem);
+      font-weight: 600;
+      line-height: 1.0;
+      letter-spacing: -0.01em;
+    }
+    .t-display-lg {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4vw, 3.8rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.005em;
+    }
+    .t-display-md {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .t-display-sm {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 2vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .t-body-lg { font-size: 1.1rem; line-height: 1.78; }
+    .t-body    { font-size: 1rem;   line-height: 1.68; }
+    .t-body-sm { font-size: 0.9rem; line-height: 1.65; }
+    .t-caption { font-size: 0.78rem; line-height: 1.5; }
+    .t-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .t-mono { font-family: var(--font-mono); }
+
+    .tc-primary   { color: var(--c-primary); }
+    .tc-secondary { color: var(--c-secondary); }
+    .tc-accent    { color: var(--c-accent); }
+    .tc-muted     { color: var(--c-text-muted); }
+    .tc-light     { color: var(--c-text-light); }
+    .tc-white     { color: var(--c-white); }
+    .tc-white-70  { color: rgba(255,255,255,0.7); }
+    .tc-white-45  { color: rgba(255,255,255,0.45); }
+    .t-italic     { font-style: italic; }
+
+    /* ══════════════════════════════════════════════════════════════
+       TAGS / BADGES
+    ══════════════════════════════════════════════════════════════ */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.9rem;
+      border-radius: var(--r-pill);
+    }
+    .tag--orange {
+      color: var(--c-primary);
+      background: var(--c-primary-soft);
+      border: 1px solid rgba(232,96,26,0.22);
+    }
+    .tag--maroon {
+      color: var(--c-secondary);
+      background: rgba(74,12,12,0.07);
+      border: 1px solid var(--c-border);
+    }
+    .tag--gold {
+      color: #9A6C00;
+      background: var(--c-accent-soft);
+      border: 1px solid rgba(242,177,58,0.28);
+    }
+    .tag--white {
+      color: rgba(255,255,255,0.78);
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .tag--green {
+      color: #1a7a52;
+      background: rgba(46,204,138,0.1);
+      border: 1px solid rgba(46,204,138,0.25);
+    }
+    .tag-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: blink 2.8s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.2rem 0.7rem;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--c-border);
+      background: var(--c-bg);
+      color: var(--c-text-muted);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      padding: 0.78rem 1.8rem;
+      border-radius: var(--r-pill);
+      transition: all var(--t-base);
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn--sm { padding: 0.55rem 1.25rem; font-size: 0.8rem; }
+    .btn--lg { padding: 0.95rem 2.25rem; font-size: 0.95rem; }
+    .btn--xl { padding: 1.1rem 2.75rem; font-size: 1rem; }
+
+    .btn--primary {
+      background: var(--c-primary);
+      color: #fff;
+      border-color: var(--c-primary);
+      box-shadow: 0 4px 18px rgba(232,96,26,0.28);
+    }
+    .btn--primary:hover {
+      background: var(--c-primary-dark);
+      border-color: var(--c-primary-dark);
+      box-shadow: 0 8px 30px rgba(232,96,26,0.42);
+      transform: translateY(-2px);
+    }
+    .btn--primary:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(232,96,26,0.2); }
+
+    .btn--secondary {
+      background: var(--c-secondary);
+      color: #fff;
+      border-color: var(--c-secondary);
+      box-shadow: 0 4px 18px rgba(74,12,12,0.2);
+    }
+    .btn--secondary:hover {
+      background: var(--c-secondary-lt);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(74,12,12,0.28);
+    }
+
+    .btn--outline {
+      background: transparent;
+      color: var(--c-secondary);
+      border-color: var(--c-secondary);
+    }
+    .btn--outline:hover {
+      background: var(--c-secondary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn--outline-white {
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      border-color: rgba(255,255,255,0.3);
+    }
+    .btn--outline-white:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.65);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn--white {
+      background: #fff;
+      color: var(--c-primary);
+      border-color: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .btn--white:hover {
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--c-primary);
+      border-color: transparent;
+      padding-inline: 0;
+      gap: 0.4rem;
+    }
+    .btn--ghost:hover { color: var(--c-primary-dark); }
+    .btn--ghost .btn-arrow { transition: transform var(--t-base); display: inline-block; }
+    .btn--ghost:hover .btn-arrow { transform: translateX(5px); }
+
+    /* ══════════════════════════════════════════════════════════════
+       CARDS
+    ══════════════════════════════════════════════════════════════ */
+    .card {
+      background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-lg);
+      padding: 2rem;
+      transition: all var(--t-slow);
+      position: relative;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(232,96,26,0.14);
+      transform: translateY(-4px);
+    }
+    .card__icon {
+      width: 52px; height: 52px;
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.25rem;
+      transition: all var(--t-base);
+      background: var(--c-primary-soft);
+      flex-shrink: 0;
+    }
+    .card:hover .card__icon { background: var(--c-primary); transform: scale(1.05); }
+    .card__title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--c-secondary);
+      margin-bottom: 0.6rem;
+      line-height: 1.25;
+    }
+    .card__desc { font-size: 0.9rem; color: var(--c-text-muted); line-height: 1.68; }
+
+    /* Top-bar accent on hover */
+    .card--accent::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--c-primary);
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--t-slow);
+    }
+    .card--accent:hover::after { transform: scaleX(1); }
+    .card--accent-always::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--c-secondary);
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SECTION HEADER
+    ══════════════════════════════════════════════════════════════ */
+    .section-header { margin-bottom: 3.5rem; }
+    .section-header--center { text-align: center; }
+    .section-header .tag { margin-bottom: 1rem; }
+    .section-header h2 { margin-bottom: 0.8rem; }
+    .section-header .sub {
+      font-size: 1.05rem;
+      color: var(--c-text-muted);
+      line-height: 1.72;
+      max-width: 520px;
+    }
+    .section-header--center .sub { margin-inline: auto; }
+
+    /* ══════════════════════════════════════════════════════════════
+       FORM
+    ══════════════════════════════════════════════════════════════ */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--c-secondary);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.025em;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.8rem 1.1rem;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--c-text);
+      background: var(--c-bg);
+      border: 1.5px solid rgba(74,12,12,0.14);
+      border-radius: var(--r-md);
+      transition: all var(--t-base);
+      outline: none;
+    }
+    .form-control::placeholder { color: var(--c-text-light); }
+    .form-control:focus {
+      border-color: var(--c-primary);
+      background: var(--c-white);
+      box-shadow: 0 0 0 3px rgba(232,96,26,0.1);
+    }
+    textarea.form-control { resize: vertical; min-height: 120px; }
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A0C0C' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ══════════════════════════════════════════════════════════════
+       ANIMATIONS & REVEAL
+    ══════════════════════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+    .reveal--left  { transform: translateX(-24px); }
+    .reveal--right { transform: translateX(24px); }
+    .reveal--left.in-view, .reveal--right.in-view { transform: translateX(0); }
+    .reveal--scale { transform: scale(0.95); }
+    .reveal--scale.in-view { transform: scale(1); }
+    .reveal-d1 { transition-delay: 0.08s; }
+    .reveal-d2 { transition-delay: 0.16s; }
+    .reveal-d3 { transition-delay: 0.24s; }
+    .reveal-d4 { transition-delay: 0.32s; }
+    .reveal-d5 { transition-delay: 0.40s; }
+    .reveal-d6 { transition-delay: 0.48s; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-enter { animation: pageEnter 0.45s cubic-bezier(0.4,0,0.2,1) forwards; }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       NAVIGATION
+    ══════════════════════════════════════════════════════════════ */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 1000;
+      background: var(--c-secondary-dk);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background var(--t-base), box-shadow var(--t-base), backdrop-filter var(--t-base);
+    }
+    .nav.scrolled {
+      background: rgba(48,8,8,0.95);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.3);
+    }
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      gap: 2rem;
+    }
+    .nav__logo { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; cursor: pointer; }
+    .nav__logo:hover { opacity: 0.88; }
+    .nav__logo-mark {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--c-white);
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+    .nav__logo-mark span { color: var(--c-primary); }
+    .nav__logo-sub {
+      font-size: 0.56rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.36);
+    }
+
+    .nav__links { display: flex; align-items: center; gap: 0.2rem; flex: 1; justify-content: center; }
+    .nav__item { position: relative; }
+    .nav__link {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.68);
+      border-radius: var(--r-sm);
+      transition: all var(--t-fast);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .nav__link:hover, .nav__link.active-link { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav__link .chev { font-size: 0.58rem; opacity: 0.55; transition: transform var(--t-base); }
+    .nav__item:hover .chev { transform: rotate(180deg); }
+
+    /* Dropdown */
+    .nav__dropdown {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-xl);
+      min-width: 256px;
+      padding: 0.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--t-base), transform var(--t-base);
+    }
+    .nav__dropdown.wide { min-width: 500px; display: grid; grid-template-columns: 1fr 1fr; }
+    .nav__item:hover .nav__dropdown {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* Triangle arrow */
+    .nav__dropdown::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px; height: 6px;
+      background: var(--c-white);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      filter: drop-shadow(0 -1px 1px rgba(0,0,0,0.06));
+    }
+    .nav__dd-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.72rem 0.9rem;
+      border-radius: var(--r-md);
+      color: var(--c-text);
+      transition: background var(--t-fast);
+      cursor: pointer;
+    }
+    .nav__dd-item:hover { background: var(--c-bg); }
+    .nav__dd-item:hover .nav__dd-title { color: var(--c-primary); }
+    .nav__dd-icon {
+      width: 36px; height: 36px;
+      background: var(--c-primary-soft);
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: background var(--t-base);
+    }
+    .nav__dd-item:hover .nav__dd-icon { background: var(--c-primary); }
+    .nav__dd-title { font-size: 0.85rem; font-weight: 600; color: var(--c-secondary); line-height: 1.3; }
+    .nav__dd-sub { font-size: 0.74rem; color: var(--c-text-light); margin-top: 2px; }
+    .nav__dd-divider { height: 1px; background: var(--c-border-light); margin: 0.25rem 0.9rem; }
+
+    .nav__actions { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+    .nav__contact {
+      font-size: 0.82rem; font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      padding: 0.4rem 0.6rem;
+      transition: color var(--t-fast);
+      cursor: pointer;
+    }
+    .nav__contact:hover { color: rgba(255,255,255,0.88); }
+    .nav__demo {
+      font-size: 0.82rem; font-weight: 700;
+      background: var(--c-primary);
+      color: #fff;
+      padding: 0.52rem 1.25rem;
+      border-radius: var(--r-pill);
+      transition: all var(--t-base);
+      box-shadow: 0 3px 14px rgba(232,96,26,0.28);
+      cursor: pointer;
+    }
+    .nav__demo:hover {
+      background: var(--c-primary-dark);
+      box-shadow: 0 5px 22px rgba(232,96,26,0.45);
+      transform: translateY(-1px);
+    }
+
+    .nav__hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      padding: 8px; cursor: pointer;
+    }
+    .nav__hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: rgba(255,255,255,0.8);
+      border-radius: 2px;
+      transition: all var(--t-base);
+    }
+    .nav__hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .nav__hamburger.open span:nth-child(2) { opacity: 0; transform: translateX(-6px); }
+    .nav__hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile nav */
+    .mob-nav {
+      display: none;
+      position: fixed;
+      top: var(--nav-h); left: 0; right: 0;
+      background: rgba(30,6,6,0.98);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      z-index: 999;
+      padding: 1rem;
+      max-height: calc(100vh - var(--nav-h));
+      overflow-y: auto;
+      transform: translateY(-10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all var(--t-base);
+    }
+    .mob-nav.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+    .mob-nav__sec { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.28); padding: 0.8rem 1rem 0.4rem; }
+    .mob-nav__link {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.78rem 1rem;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.9rem; font-weight: 500;
+      border-radius: var(--r-sm);
+      transition: all var(--t-fast);
+      cursor: pointer;
+    }
+    .mob-nav__link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .mob-nav__icon {
+      width: 30px; height: 30px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0;
+    }
+    .mob-nav__cta {
+      margin: 1rem 0.5rem;
+      display: block; text-align: center;
+      background: var(--c-primary);
+      color: #fff; font-weight: 700; font-size: 0.95rem;
+      padding: 0.9rem;
+      border-radius: var(--r-pill);
+      box-shadow: 0 4px 18px rgba(232,96,26,0.35);
+    }
+    .mob-nav__divider { height: 1px; background: rgba(255,255,255,0.06); margin: 0.5rem 1rem; }
+
+    /* ══════════════════════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      padding-top: var(--nav-h);
+      background: var(--c-secondary-dk);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 52px 52px;
+      pointer-events: none;
+    }
+    .hero__glow {
+      position: absolute; border-radius: 50%; pointer-events: none;
+    }
+    .hero__glow--1 {
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(232,96,26,0.08) 0%, transparent 65%);
+      top: -220px; right: -120px;
+      animation: driftGlow1 14s ease-in-out infinite alternate;
+    }
+    .hero__glow--2 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(242,177,58,0.05) 0%, transparent 60%);
+      bottom: -100px; left: -50px;
+      animation: driftGlow2 18s ease-in-out infinite alternate;
+    }
+    @keyframes driftGlow1 { from{transform:translate(0,0)} to{transform:translate(-40px,30px)} }
+    @keyframes driftGlow2 { from{transform:translate(0,0)} to{transform:translate(30px,-20px)} }
+
+    .hero__layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      min-height: calc(100vh - var(--nav-h));
+      gap: 0;
+    }
+    .hero__content {
+      position: relative; z-index: 2;
+      padding: 5rem 3rem 5rem 0;
+      max-width: 620px;
+      margin-left: auto;
+    }
+    .hero__eyebrow {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .hero__line { width: 28px; height: 2px; background: var(--c-primary); border-radius: 2px; }
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 5.8vw, 5.6rem);
+      font-weight: 600;
+      line-height: 1.0;
+      letter-spacing: -0.018em;
+      color: var(--c-white);
+      margin-bottom: 1.5rem;
+    }
+    .hero__title em { color: var(--c-primary); font-style: italic; }
+    .hero__title .dim { color: rgba(255,255,255,0.45); font-weight: 400; }
+    .hero__desc {
+      font-size: 1.05rem; line-height: 1.82;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 2.5rem; max-width: 460px;
+    }
+    .hero__actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 3.5rem; }
+    .hero__metrics {
+      display: grid; grid-template-columns: repeat(4, auto);
+      gap: 0; width: fit-content;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .hero__metric {
+      padding-right: 2.5rem;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      margin-right: 2.5rem;
+    }
+    .hero__metric:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+    .hero__metric-n {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 700;
+      color: var(--c-primary); line-height: 1;
+      display: block;
+    }
+    .hero__metric-l {
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.32); margin-top: 5px;
+    }
+
+    /* Hero visual / dashboard */
+    .hero__visual {
+      position: relative; z-index: 2;
+      padding: 4rem 2rem 4rem 3rem;
+      display: flex; justify-content: flex-start; align-items: center;
+    }
+    .dash {
+      width: 100%; max-width: 490px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+    }
+    .dash-bar {
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 0.8rem 1.25rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .dash-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dash-bar-label {
+      margin-left: auto;
+      font-size: 0.62rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.22);
+      font-family: var(--font-mono);
+    }
+    .dash-body { padding: 1.25rem; }
+    .dash-kpis { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.65rem; margin-bottom: 1rem; }
+    .dash-kpi {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--r-md); padding: 0.9rem 0.8rem;
+      transition: all var(--t-base);
+    }
+    .dash-kpi:hover { background: rgba(255,255,255,0.09); }
+    .dash-kpi-n { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: #fff; line-height: 1; }
+    .dash-kpi-l { font-size: 0.61rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); margin-top: 3px; }
+    .dash-kpi-d { font-size: 0.68rem; color: var(--c-green); margin-top: 5px; font-weight: 600; }
+    .dash-chart {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--r-md);
+      height: 110px;
+      display: flex; align-items: flex-end; gap: 5px;
+      padding: 1rem 0.8rem 0.8rem;
+      margin-bottom: 1rem;
+      position: relative; overflow: hidden;
+    }
+    .dash-chart-lbl {
+      position: absolute; top: 0.6rem; left: 0.8rem;
+      font-size: 0.62rem; color: rgba(255,255,255,0.28);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .dash-chart-bar {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(to top, var(--c-primary), var(--c-accent));
+      opacity: 0.65;
+      animation: barUp 1s ease-out both;
+    }
+    @keyframes barUp {
+      from { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+      to   { transform: scaleY(1); transform-origin: bottom; opacity: 0.65; }
+    }
+    .dash-rows { display: flex; flex-direction: column; gap: 0.5rem; }
+    .dash-row {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.55rem 0.75rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--r-sm);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .dash-row-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dash-row-track { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .dash-row-fill { height: 100%; border-radius: 3px; animation: fillR 1.4s ease-out both; }
+    @keyframes fillR { from { width: 0; } }
+    .dash-row-val { font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.42); min-width: 34px; text-align: right; font-family: var(--font-mono); }
+
+    /* ══════════════════════════════════════════════════════════════
+       TRUST BAR
+    ══════════════════════════════════════════════════════════════ */
+    .trust-bar { background: var(--c-white); border-bottom: 1px solid var(--c-border-light); padding: 1.1rem 0; }
+    .trust-bar__inner { display: flex; align-items: center; justify-content: center; gap: 3.5rem; flex-wrap: wrap; }
+    .trust-bar__sep { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-text-light); }
+    .trust-bar__items { display: flex; gap: 3rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .trust-bar__item {
+      font-family: var(--font-display); font-size: 0.95rem; font-weight: 500;
+      color: var(--c-text-muted); opacity: 0.5; transition: opacity var(--t-base);
+    }
+    .trust-bar__item:hover { opacity: 0.85; }
+
+    /* ══════════════════════════════════════════════════════════════
+       PRODUCTS GRID (HOME)
+    ══════════════════════════════════════════════════════════════ */
+    .products-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+    .products-grid .product-card--flagship {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: start;
+      border-color: rgba(74,12,12,0.16);
+    }
+    .products-grid .product-card--flagship .card__icon { width: 64px; height: 64px; font-size: 1.6rem; margin-bottom: 0; }
+    .pc-modules {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 0.5rem; margin: 1.25rem 0;
+    }
+    .pc-module {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.48rem 0.7rem;
+      background: var(--c-bg);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-sm);
+      font-size: 0.76rem; font-weight: 500;
+      color: var(--c-text-muted);
+      transition: all var(--t-base);
+    }
+    .pc-module:hover { border-color: var(--c-secondary); background: rgba(74,12,12,0.04); color: var(--c-secondary); }
+    .pc-module-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-primary); flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════════════════════════
+       INDUSTRIES GRID (HOME)
+    ══════════════════════════════════════════════════════════════ */
+    .industry-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 1rem; }
+    .industry-card {
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      padding: 2.25rem 1rem;
+      border: 1.5px solid var(--c-border);
+      border-radius: var(--r-lg);
+      background: var(--c-bg);
+      cursor: pointer;
+      transition: all var(--t-slow);
+      gap: 0.8rem;
+    }
+    .industry-card:hover {
+      background: var(--c-white);
+      border-color: var(--c-primary);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-6px);
+    }
+    .industry-card__icon {
+      width: 60px; height: 60px;
+      border-radius: var(--r-md);
+      background: rgba(74,12,12,0.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; transition: all var(--t-base);
+    }
+    .industry-card:hover .industry-card__icon { background: var(--c-secondary); }
+    .industry-card__name { font-weight: 700; font-size: 0.92rem; color: var(--c-secondary); line-height: 1.2; }
+    .industry-card__tag { font-size: 0.72rem; color: var(--c-text-light); line-height: 1.4; }
+
+    /* ══════════════════════════════════════════════════════════════
+       WHY WISE (HOME)
+    ══════════════════════════════════════════════════════════════ */
+    .why-split { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .why-features { display: flex; flex-direction: column; gap: 1rem; }
+    .why-feat {
+      display: flex; gap: 1.25rem;
+      padding: 1.25rem;
+      border-radius: var(--r-md);
+      border: 1px solid transparent;
+      transition: all var(--t-base);
+      cursor: pointer;
+    }
+    .why-feat:hover, .why-feat.active {
+      background: var(--c-white);
+      border-color: var(--c-border-light);
+      box-shadow: var(--shadow-md);
+    }
+    .why-feat.active .why-feat__icon { background: var(--c-primary); }
+    .why-feat__icon {
+      width: 46px; height: 46px; flex-shrink: 0;
+      border-radius: var(--r-md);
+      background: var(--c-primary-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: all var(--t-base);
+      color: var(--c-primary);
+    }
+    .why-feat__title { font-size: 1rem; font-weight: 700; color: var(--c-secondary); margin-bottom: 0.3rem; }
+    .why-feat__desc { font-size: 0.875rem; color: var(--c-text-muted); line-height: 1.65; }
+
+    .why-panel {
+      border-radius: var(--r-xl);
+      background: linear-gradient(150deg, var(--c-secondary) 0%, var(--c-secondary-dk) 100%);
+      padding: 2.5rem;
+      min-height: 460px;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .why-panel::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(232,96,26,0.14) 0%, transparent 70%);
+    }
+    .why-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .why-panel-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem; margin-bottom: 2rem; position: relative; z-index: 1; }
+    .why-panel-stat {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-md); padding: 1.1rem; text-align: center;
+      transition: all var(--t-base);
+    }
+    .why-panel-stat:hover { background: rgba(255,255,255,0.1); }
+    .why-panel-stat-n {
+      font-family: var(--font-display); font-size: 1.7rem; font-weight: 700;
+      color: var(--c-primary); display: block; line-height: 1;
+    }
+    .why-panel-stat-l { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.32); margin-top: 4px; }
+    .why-panel-quote {
+      font-family: var(--font-display);
+      font-size: 1.18rem; font-style: italic;
+      color: rgba(255,255,255,0.78); line-height: 1.58;
+      margin-bottom: 1.25rem;
+      position: relative; z-index: 1;
+    }
+    .why-panel-attr { display: flex; align-items: center; gap: 0.8rem; position: relative; z-index: 1; }
+    .why-panel-av {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--c-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .why-panel-name { font-size: 0.875rem; font-weight: 600; color: #fff; }
+    .why-panel-role { font-size: 0.72rem; color: rgba(255,255,255,0.38); margin-top: 2px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       CTA BAND
+    ══════════════════════════════════════════════════════════════ */
+    .cta-band {
+      background: var(--c-primary);
+      padding: 5rem 0;
+      position: relative; overflow: hidden;
+    }
+    .cta-band::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle at 80% 50%, rgba(255,255,255,0.07) 0%, transparent 50%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: auto, 48px 48px, 48px 48px;
+    }
+    .cta-band__inner {
+      position: relative;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem; flex-wrap: wrap;
+    }
+    .cta-band__text h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      font-weight: 600; color: #fff; line-height: 1.12;
+    }
+    .cta-band__text p { font-size: 1rem; color: rgba(255,255,255,0.76); margin-top: 0.5rem; }
+    .cta-band__acts { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+    /* ══════════════════════════════════════════════════════════════
+       CMIS PAGE
+    ══════════════════════════════════════════════════════════════ */
+    .page-hero {
+      background: var(--c-secondary-dk);
+      padding: calc(var(--nav-h) + 5rem) 0 5rem;
+      position: relative; overflow: hidden;
+    }
+    .page-hero__grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+    .page-hero__inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .cmis-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(232,96,26,0.12);
+      border: 1px solid rgba(232,96,26,0.28);
+      color: var(--c-primary);
+      padding: 0.4rem 1.1rem; border-radius: var(--r-pill);
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.13em; text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .cmis-hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 4.5vw, 4rem);
+      font-weight: 600; color: #fff; line-height: 1.06;
+      letter-spacing: -0.01em; margin-bottom: 1.25rem;
+    }
+    .cmis-hero-desc { font-size: 1.05rem; color: rgba(255,255,255,0.58); line-height: 1.78; margin-bottom: 2rem; }
+    .cmis-mods { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 2rem; }
+    .cmis-mod {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.8rem; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--r-md);
+      font-size: 0.84rem; font-weight: 500;
+      color: rgba(255,255,255,0.72);
+      transition: all var(--t-base);
+    }
+    .cmis-mod:hover { background: rgba(232,96,26,0.1); border-color: rgba(232,96,26,0.28); color: #fff; }
+    .cmis-mod-icon {
+      width: 32px; height: 32px;
+      background: rgba(232,96,26,0.12);
+      border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0; color: var(--c-accent);
+    }
+
+    /* Member card visual */
+    .member-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-lg); overflow: hidden;
+    }
+    .mc-header {
+      padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mc-title { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.48); font-family: var(--font-mono); }
+    .mc-live { font-size: 0.64rem; color: var(--c-green); background: rgba(46,204,138,0.1); border: 1px solid rgba(46,204,138,0.22); padding: 0.2rem 0.65rem; border-radius: var(--r-pill); font-weight: 600; }
+    .mc-body { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .mc-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.65rem 0.5rem; border-radius: var(--r-sm);
+      transition: background var(--t-fast);
+    }
+    .mc-row:hover { background: rgba(255,255,255,0.04); }
+    .mc-av {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.76rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .mc-name { font-size: 0.84rem; font-weight: 600; color: rgba(255,255,255,0.85); }
+    .mc-role { font-size: 0.7rem; color: rgba(255,255,255,0.36); margin-top: 1px; }
+    .mc-status {
+      margin-left: auto; font-size: 0.64rem; font-weight: 700;
+      padding: 0.18rem 0.6rem; border-radius: var(--r-pill);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ABOUT PAGE
+    ══════════════════════════════════════════════════════════════ */
+    .about-hero {
+      background: var(--c-secondary);
+      padding: calc(var(--nav-h) + 5rem) 0 5rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .about-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(232,96,26,0.07) 0%, transparent 65%);
+    }
+    .values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+    .value-card {
+      padding: 2rem; background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-lg); transition: all var(--t-slow);
+    }
+    .value-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+    .value-num {
+      font-family: var(--font-display); font-size: 2.8rem; font-weight: 700;
+      color: rgba(74,12,12,0.07); line-height: 1; margin-bottom: 0.5rem;
+    }
+    .value-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; color: var(--c-secondary); margin-bottom: 0.5rem; }
+
+    /* Timeline (About page) */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 8px; bottom: 8px;
+      width: 2px; background: linear-gradient(to bottom, var(--c-primary), rgba(232,96,26,0.1));
+    }
+    .timeline-item { position: relative; margin-bottom: 2.5rem; padding-left: 1.5rem; }
+    .timeline-item::before {
+      content: '';
+      position: absolute; left: -2.5rem; top: 6px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--c-primary);
+      box-shadow: 0 0 0 3px rgba(232,96,26,0.15);
+    }
+    .timeline-year {
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500;
+      color: var(--c-primary); letter-spacing: 0.06em; margin-bottom: 0.3rem;
+    }
+    .timeline-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--c-secondary); margin-bottom: 0.3rem; }
+    .timeline-desc { font-size: 0.88rem; color: var(--c-text-muted); line-height: 1.65; }
+
+    /* Team grid */
+    .team-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.25rem; }
+    .team-card {
+      background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-lg); padding: 1.75rem 1.25rem;
+      text-align: center; transition: all var(--t-slow);
+    }
+    .team-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); }
+    .team-av {
+      width: 76px; height: 76px; border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: #fff;
+    }
+    .team-name { font-weight: 700; color: var(--c-secondary); margin-bottom: 0.25rem; }
+    .team-role { font-size: 0.82rem; color: var(--c-text-muted); }
+    .team-social { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+    .team-soc-link {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--c-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; color: var(--c-text-light);
+      transition: all var(--t-fast);
+    }
+    .team-soc-link:hover { border-color: var(--c-primary); color: var(--c-primary); }
+
+    /* ══════════════════════════════════════════════════════════════
+       CONTACT PAGE
+    ══════════════════════════════════════════════════════════════ */
+    .contact-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 5rem; align-items: start; }
+    .contact-info {
+      background: var(--c-secondary);
+      border-radius: var(--r-xl); padding: 2.5rem;
+      position: relative; overflow: hidden;
+    }
+    .contact-info::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(232,96,26,0.14) 0%, transparent 70%);
+    }
+    .contact-det { display: flex; align-items: flex-start; gap: 0.9rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .contact-det:last-of-type { border-bottom: none; }
+    .contact-det-icon {
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,0.07);
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .contact-det-lbl { font-size: 0.68rem; color: rgba(255,255,255,0.38); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+    .contact-det-val { font-size: 0.9rem; color: rgba(255,255,255,0.82); font-weight: 500; line-height: 1.5; }
+
+    .contact-form-wrap {
+      background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-xl); padding: 3rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       INDUSTRIES PAGE
+    ══════════════════════════════════════════════════════════════ */
+    .ind-card {
+      background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-lg); padding: 2.5rem;
+      display: grid; grid-template-columns: auto 1fr;
+      gap: 2rem; align-items: start;
+      transition: all var(--t-slow);
+      position: relative; overflow: hidden;
+    }
+    .ind-card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: var(--r-lg) 0 0 var(--r-lg);
+      transition: all var(--t-base);
+    }
+    .ind-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+    .ind-card__emoji { font-size: 2.8rem; line-height: 1; }
+
+    /* ══════════════════════════════════════════════════════════════
+       PRODUCTS PAGE
+    ══════════════════════════════════════════════════════════════ */
+    .prod-card {
+      background: var(--c-white);
+      border: 1px solid var(--c-border-light);
+      border-radius: var(--r-lg); padding: 2.5rem;
+      display: grid; grid-template-columns: auto 1fr;
+      gap: 2rem; align-items: start;
+      transition: all var(--t-slow);
+    }
+    .prod-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+    .prod-card__icon { width: 64px; height: 64px; font-size: 1.6rem; }
+
+    /* ══════════════════════════════════════════════════════════════
+       STATS COUNTER BLOCK
+    ══════════════════════════════════════════════════════════════ */
+    .stats-strip {
+      background: var(--c-secondary-dk);
+      padding: 4rem 0;
+      position: relative; overflow: hidden;
+    }
+    .stats-strip::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(232,96,26,0.06) 0%, transparent 70%);
+    }
+    .stats-inner { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; position: relative; z-index: 1; }
+    .stat-item { text-align: center; padding: 1.5rem 2rem; border-right: 1px solid rgba(255,255,255,0.07); }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-display); font-size: 3.2rem; font-weight: 700;
+      color: var(--c-primary); line-height: 1; display: block;
+    }
+    .stat-lbl { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.36); margin-top: 6px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════════════════ */
+    .footer { background: var(--c-secondary-dk); color: rgba(255,255,255,0.6); }
+    .footer__main {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem; padding: 5rem 0 3.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .footer-logo { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+    .footer-logo span { color: var(--c-primary); }
+    .footer-tag { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.18em; color: rgba(255,255,255,0.28); margin-bottom: 1.25rem; }
+    .footer-desc { font-size: 0.86rem; line-height: 1.72; color: rgba(255,255,255,0.38); margin-bottom: 1.5rem; max-width: 260px; }
+    .footer-member { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.74rem; color: rgba(255,255,255,0.32); border: 1px solid rgba(255,255,255,0.1); padding: 0.42rem 0.9rem; border-radius: var(--r-pill); }
+    .footer-member strong { color: rgba(255,255,255,0.6); }
+    .footer-col-title { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1.5rem; }
+    .footer-links { display: flex; flex-direction: column; gap: 0.7rem; }
+    .footer-link { font-size: 0.875rem; color: rgba(255,255,255,0.42); transition: color var(--t-fast); cursor: pointer; }
+    .footer-link:hover { color: var(--c-primary); }
+    .footer__bottom { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; gap: 1rem; flex-wrap: wrap; }
+    .footer-copy { font-size: 0.76rem; color: rgba(255,255,255,0.22); }
+    .footer-legal { display: flex; gap: 2rem; }
+    .footer-legal a { font-size: 0.76rem; color: rgba(255,255,255,0.26); transition: color var(--t-fast); }
+    .footer-legal a:hover { color: rgba(255,255,255,0.58); }
+
+    /* ══════════════════════════════════════════════════════════════
+       UTILITIES
+    ══════════════════════════════════════════════════════════════ */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--c-secondary-dk); color: #fff;
+      padding: 1rem 1.5rem;
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-xl);
+      font-size: 0.88rem; font-weight: 500;
+      z-index: 9000;
+      transform: translateY(130%); opacity: 0;
+      transition: var(--t-spring);
+      border-left: 3px solid var(--c-primary);
+      max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .back-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      width: 46px; height: 46px;
+      background: var(--c-secondary);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-pill);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.65); font-size: 1rem;
+      cursor: pointer; opacity: 0; pointer-events: none;
+      transition: all var(--t-base); z-index: 800;
+      box-shadow: var(--shadow-md);
+    }
+    .back-top.vis { opacity: 1; pointer-events: all; }
+    .back-top:hover { background: var(--c-primary); color: #fff; border-color: transparent; transform: translateY(-2px); }
+
+    .skip-link {
+      position: absolute; top: -100px; left: 1rem;
+      background: var(--c-primary); color: #fff;
+      padding: 0.5rem 1rem; border-radius: var(--r-sm);
+      font-weight: 600; z-index: 9999; transition: top var(--t-fast);
+    }
+    .skip-link:focus { top: 1rem; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* ══════════════════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════════════════ */
+    @media (max-width: 1100px) {
+      .hero__layout { grid-template-columns: 1fr; }
+      .hero__content { max-width: 100%; margin: 0; padding: 5rem 0 2.5rem; }
+      .hero__visual { justify-content: center; padding: 0 0 5rem; }
+      .products-grid { grid-template-columns: 1fr 1fr; }
+      .products-grid .product-card--flagship { grid-column: 1/-1; }
+      .products-grid .product-card--flagship .pc-modules { grid-template-columns: repeat(2,1fr); }
+      .industry-grid { grid-template-columns: repeat(3,1fr); }
+      .why-split { grid-template-columns: 1fr; gap: 3rem; }
+      .why-panel { min-height: auto; }
+      .page-hero__inner { grid-template-columns: 1fr; }
+      .contact-layout { grid-template-columns: 1fr; gap: 3rem; }
+      .team-grid { grid-template-columns: repeat(2,1fr); }
+      .footer__main { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+      .stats-inner { grid-template-columns: repeat(2,1fr); }
+      .stat-item:nth-child(2) { border-right: none; }
+    }
+    @media (max-width: 768px) {
+      :root { --nav-h: 64px; }
+      .nav__links, .nav__actions { display: none; }
+      .nav__hamburger { display: flex; }
+      .mob-nav { display: block; }
+      .products-grid { grid-template-columns: 1fr; }
+      .products-grid .product-card--flagship { display: block; }
+      .products-grid .product-card--flagship .pc-modules { grid-template-columns: 1fr 1fr; }
+      .industry-grid { grid-template-columns: 1fr 1fr; }
+      .ind-card, .prod-card { grid-template-columns: 1fr; gap: 1rem; }
+      .values-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .footer__main { grid-template-columns: 1fr; gap: 2rem; padding-top: 3rem; }
+      .footer-desc { max-width: none; }
+      .footer__bottom { flex-direction: column; text-align: center; }
+      .cta-band__inner { flex-direction: column; text-align: center; }
+      .cta-band__acts { justify-content: center; }
+      .contact-layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .why-panel-stats { grid-template-columns: 1fr 1fr; }
+      .trust-bar__inner { gap: 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .hero__actions { flex-direction: column; align-items: stretch; }
+      .hero__metrics { grid-template-columns: 1fr 1fr; }
+      .hero__metric:nth-child(2) { border-right: none; }
+      .industry-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ══════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════ -->
+<nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
+  <div class="container">
+    <div class="nav__inner">
+
+      <a class="nav__logo" onclick="navigate('home')" href="#" aria-label="WISE Consult — Home">
+        <span class="nav__logo-mark">WISE<span>.</span></span>
+        <span class="nav__logo-sub">A Member of the Verified Group</span>
+      </a>
+
+      <ul class="nav__links" role="list">
+        <li class="nav__item">
+          <span class="nav__link" onclick="navigate('home')">Home</span>
+        </li>
+        <li class="nav__item" tabindex="0">
+          <span class="nav__link">Products <span class="chev">▾</span></span>
+          <div class="nav__dropdown wide" role="menu">
+            <div class="nav__dd-item" onclick="navigate('cmis')" role="menuitem">
+              <div class="nav__dd-icon">⛪</div>
+              <div><div class="nav__dd-title">Verified CMIS</div><div class="nav__dd-sub">Church Management System</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('products')" role="menuitem">
+              <div class="nav__dd-icon">🏢</div>
+              <div><div class="nav__dd-title">Enterprise Management</div><div class="nav__dd-sub">Schools, Businesses, NGOs</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('products')" role="menuitem">
+              <div class="nav__dd-icon">📱</div>
+              <div><div class="nav__dd-title">Mobile & Web Apps</div><div class="nav__dd-sub">Custom Application Build</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('products')" role="menuitem">
+              <div class="nav__dd-icon">🛡</div>
+              <div><div class="nav__dd-title">Data Protection</div><div class="nav__dd-sub">Compliance Advisory</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('products')" role="menuitem">
+              <div class="nav__dd-icon">📡</div>
+              <div><div class="nav__dd-title">Communication Platforms</div><div class="nav__dd-sub">Multi-channel Messaging</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('products')" role="menuitem">
+              <div class="nav__dd-icon">📊</div>
+              <div><div class="nav__dd-title">Implementation Services</div><div class="nav__dd-sub">Project Monitoring & Support</div></div>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item" tabindex="0">
+          <span class="nav__link">Industries <span class="chev">▾</span></span>
+          <div class="nav__dropdown" role="menu">
+            <div class="nav__dd-item" onclick="navigate('industries')" role="menuitem">
+              <div class="nav__dd-icon">⛪</div>
+              <div><div class="nav__dd-title">Churches</div><div class="nav__dd-sub">CMIS Platform</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('industries')" role="menuitem">
+              <div class="nav__dd-icon">🏫</div>
+              <div><div class="nav__dd-title">Schools</div><div class="nav__dd-sub">Enterprise + Custom</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('industries')" role="menuitem">
+              <div class="nav__dd-icon">🏢</div>
+              <div><div class="nav__dd-title">Businesses</div><div class="nav__dd-sub">Enterprise Suite</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('industries')" role="menuitem">
+              <div class="nav__dd-icon">🌍</div>
+              <div><div class="nav__dd-title">NGOs</div><div class="nav__dd-sub">Ops + Compliance</div></div>
+            </div>
+            <div class="nav__dd-item" onclick="navigate('industries')" role="menuitem">
+              <div class="nav__dd-icon">🏛</div>
+              <div><div class="nav__dd-title">Public Sector</div><div class="nav__dd-sub">Gov-Ready Systems</div></div>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item">
+          <span class="nav__link" onclick="navigate('about')">About</span>
+        </li>
+      </ul>
+
+      <div class="nav__actions">
+        <span class="nav__contact" onclick="navigate('contact')">Contact</span>
+        <span class="nav__demo" onclick="navigate('contact')">Request a Demo</span>
+      </div>
+
+      <button class="nav__hamburger" id="hamburger" onclick="toggleMob()" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Navigation -->
+<div class="mob-nav" id="mobNav" role="dialog" aria-label="Mobile navigation">
+  <div class="mob-nav__sec">Products</div>
+  <div class="mob-nav__link" onclick="navigate('cmis'); closeMob()"><div class="mob-nav__icon">⛪</div>Verified CMIS</div>
+  <div class="mob-nav__link" onclick="navigate('products'); closeMob()"><div class="mob-nav__icon">🏢</div>Enterprise Management</div>
+  <div class="mob-nav__link" onclick="navigate('products'); closeMob()"><div class="mob-nav__icon">📱</div>Mobile & Web Apps</div>
+  <div class="mob-nav__link" onclick="navigate('products'); closeMob()"><div class="mob-nav__icon">🛡</div>Data Protection</div>
+  <div class="mob-nav__divider"></div>
+  <div class="mob-nav__sec">Industries</div>
+  <div class="mob-nav__link" onclick="navigate('industries'); closeMob()"><div class="mob-nav__icon">⛪</div>Churches</div>
+  <div class="mob-nav__link" onclick="navigate('industries'); closeMob()"><div class="mob-nav__icon">🏫</div>Schools</div>
+  <div class="mob-nav__link" onclick="navigate('industries'); closeMob()"><div class="mob-nav__icon">🏢</div>Businesses</div>
+  <div class="mob-nav__link" onclick="navigate('industries'); closeMob()"><div class="mob-nav__icon">🌍</div>NGOs</div>
+  <div class="mob-nav__link" onclick="navigate('industries'); closeMob()"><div class="mob-nav__icon">🏛</div>Public Sector</div>
+  <div class="mob-nav__divider"></div>
+  <div class="mob-nav__link" onclick="navigate('about'); closeMob()"><div class="mob-nav__icon">ℹ</div>About Us</div>
+  <div class="mob-nav__link" onclick="navigate('contact'); closeMob()"><div class="mob-nav__icon">✉</div>Contact</div>
+  <span class="mob-nav__cta" onclick="navigate('contact'); closeMob()">Request a Demo →</span>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main id="main-content">
+
+  <!-- ══════════════════════════════════════
+       PAGE: HOME
+  ══════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+
+    <!-- HERO -->
+    <section class="hero" aria-label="Hero">
+      <div class="hero__glow hero__glow--1" aria-hidden="true"></div>
+      <div class="hero__glow hero__glow--2" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero__layout">
+          <div class="hero__content">
+            <div class="hero__eyebrow">
+              <div class="hero__line"></div>
+              <span class="tag tag--gold"><span class="tag-dot"></span>Enterprise Platform </span>
+            </div>
+            <h1 class="hero__title">
+              Intelligent<br>
+              <em>Systems</em> for<br>
+              <span class="dim">Modern Institutions</span>
+            </h1>
+            <p class="hero__desc">
+              WISE Consult delivers enterprise-grade management systems, digital infrastructure, and compliance services purpose-built for  institutions — churches, schools, businesses, NGOs, and public sector bodies.
+            </p>
+            <div class="hero__actions">
+              <span class="btn btn--primary btn--lg" onclick="navigate('contact')">Request a Demo</span>
+              <span class="btn btn--outline-white" onclick="navigate('cmis')">Explore CMIS <span class="btn-arrow">→</span></span>
+            </div>
+            <div class="hero__metrics">
+              <div class="hero__metric"><span class="hero__metric-n" data-count="500">0</span><span class="hero__metric-l">Institutions Served</span></div>
+              <div class="hero__metric"><span class="hero__metric-n" data-count="12">0</span><span class="hero__metric-l">Years Experience</span></div>
+              <div class="hero__metric"><span class="hero__metric-n">5</span><span class="hero__metric-l">Industry Sectors</span></div>
+              <div class="hero__metric"><span class="hero__metric-n">99.5%</span><span class="hero__metric-l">Platform Uptime</span></div>
+            </div>
+          </div>
+          <div class="hero__visual" aria-hidden="true">
+            <div class="dash">
+              <div class="dash-bar">
+                <div class="dash-dot" style="background:#ef4444"></div>
+                <div class="dash-dot" style="background:#f59e0b"></div>
+                <div class="dash-dot" style="background:#22c55e"></div>
+                <span class="dash-bar-label">WISE Platform · Overview</span>
+              </div>
+              <div class="dash-body">
+                <div class="dash-kpis">
+                  <div class="dash-kpi"><div class="dash-kpi-n">2,841</div><div class="dash-kpi-l">Members</div><div class="dash-kpi-d">↑ 12% MoM</div></div>
+                  <div class="dash-kpi"><div class="dash-kpi-n">GH₵48K</div><div class="dash-kpi-l">Monthly</div><div class="dash-kpi-d">↑ 8% MoM</div></div>
+                  <div class="dash-kpi"><div class="dash-kpi-n">94%</div><div class="dash-kpi-l">Retention</div><div class="dash-kpi-d">↑ 3pts</div></div>
+                </div>
+                <div class="dash-chart">
+                  <span class="dash-chart-lbl">Engagement %</span>
+                  <div class="dash-chart-bar" style="height:40%; animation-delay:.08s"></div>
+                  <div class="dash-chart-bar" style="height:63%; animation-delay:.16s"></div>
+                  <div class="dash-chart-bar" style="height:45%; animation-delay:.24s"></div>
+                  <div class="dash-chart-bar" style="height:80%; animation-delay:.32s"></div>
+                  <div class="dash-chart-bar" style="height:56%; animation-delay:.40s"></div>
+                  <div class="dash-chart-bar" style="height:93%; animation-delay:.48s"></div>
+                  <div class="dash-chart-bar" style="height:70%; animation-delay:.56s"></div>
+                  <div class="dash-chart-bar" style="height:86%; animation-delay:.64s"></div>
+                </div>
+                <div class="dash-rows">
+                  <div class="dash-row">
+                    <div class="dash-row-dot" style="background:var(--c-primary)"></div>
+                    <div class="dash-row-track"><div class="dash-row-fill" style="width:84%;background:var(--c-primary);animation-duration:1.3s"></div></div>
+                    <div class="dash-row-val">84%</div>
+                  </div>
+                  <div class="dash-row">
+                    <div class="dash-row-dot" style="background:var(--c-accent)"></div>
+                    <div class="dash-row-track"><div class="dash-row-fill" style="width:67%;background:var(--c-accent);animation-duration:1.5s"></div></div>
+                    <div class="dash-row-val">67%</div>
+                  </div>
+                  <div class="dash-row">
+                    <div class="dash-row-dot" style="background:var(--c-green)"></div>
+                    <div class="dash-row-track"><div class="dash-row-fill" style="width:92%;background:var(--c-green);animation-duration:1.7s"></div></div>
+                    <div class="dash-row-val">92%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST BAR -->
+    <div class="trust-bar">
+      <div class="trust-bar__inner">
+        <span class="trust-bar__sep">Trusted By</span>
+        <div class="trust-bar__items">
+          <span class="trust-bar__item">Faith Communities</span>
+          <span class="trust-bar__item">Academic Institutions</span>
+          <span class="trust-bar__item">Corporate Organisations</span>
+          <span class="trust-bar__item">Civil Society & NGOs</span>
+          <span class="trust-bar__item">Public Sector Bodies</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <section class="section section--warm" aria-labelledby="h-products">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <span class="tag tag--orange">Our Products</span>
+          <h2 class="t-display-lg tc-secondary" id="h-products">Enterprise Solutions<br>for Every Sector</h2>
+          <p class="sub">Purpose-built platforms that scale with your institution — from initial deployment through long-term organisational growth.</p>
+        </div>
+        <div class="products-grid">
+
+          <!-- Flagship -->
+          <div class="card card--accent-always product-card--flagship reveal" onclick="navigate('cmis')" style="cursor:pointer" tabindex="0">
+            <div class="card__icon" style="background:rgba(74,12,12,0.08);font-size:1.65rem;">⛪</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;flex-wrap:wrap;">
+                <h3 class="card__title" style="margin:0;">Verified Church Management Information System (VCMIS)</h3>
+                <span class="tag tag--maroon">Flagship</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1.25rem;">A comprehensive, integrated platform for end-to-end church operations — from member records through financial management, compliance, and digital presence.</p>
+              <div class="pc-modules">
+                <div class="pc-module"><span class="pc-module-dot"></span>Membership Management</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Member Relationships (MRM)</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Finance & Administration</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Communication & Engagement</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Data Protection & Compliance</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Website & Digital Presence</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Training & Implementation</div>
+                <div class="pc-module"><span class="pc-module-dot"></span>Ongoing Support</div>
+              </div>
+              <span class="btn btn--ghost">Explore Verified CMIS <span class="btn-arrow">→</span></span>
+            </div>
+          </div>
+
+          <div class="card card--accent reveal reveal-d1" onclick="navigate('products')" style="cursor:pointer" tabindex="0">
+            <div class="card__icon">🏢</div>
+            <h3 class="card__title">Enterprise Management System</h3>
+            <p class="card__desc" style="margin-bottom:1rem;">Modular organisation management for schools, businesses, and institutions. HR, operations, reporting, and governance in one unified platform.</p>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;"><span class="pill">Schools</span><span class="pill">Businesses</span><span class="pill">NGOs</span></div>
+            <span class="btn btn--ghost">Learn More <span class="btn-arrow">→</span></span>
+          </div>
+
+          <div class="card card--accent reveal reveal-d2" onclick="navigate('products')" style="cursor:pointer" tabindex="0">
+            <div class="card__icon">📱</div>
+            <h3 class="card__title">Mobile & Web Applications</h3>
+            <p class="card__desc" style="margin-bottom:1rem;">Custom-built applications designed around your workflows. Native mobile, progressive web apps, and integrated portals for any use case.</p>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;"><span class="pill">All Sectors</span><span class="pill">Custom Build</span></div>
+            <span class="btn btn--ghost">View Capabilities <span class="btn-arrow">→</span></span>
+          </div>
+
+          <div class="card card--accent reveal reveal-d3" onclick="navigate('products')" style="cursor:pointer" tabindex="0">
+            <div class="card__icon">🛡</div>
+            <h3 class="card__title">Data Protection & Compliance</h3>
+            <p class="card__desc" style="margin-bottom:1rem;">End-to-end data governance, DPA/GDPR-aligned compliance audits, policy implementation, and ongoing advisory.</p>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;"><span class="pill">All Sectors</span><span class="pill">Regulatory</span></div>
+            <span class="btn btn--ghost">Learn More <span class="btn-arrow">→</span></span>
+          </div>
+
+          <div class="card card--accent reveal reveal-d1" onclick="navigate('products')" style="cursor:pointer" tabindex="0">
+            <div class="card__icon">📡</div>
+            <h3 class="card__title">Communication Platforms</h3>
+            <p class="card__desc" style="margin-bottom:1rem;">Integrated multi-channel communications: SMS, email, push, and in-app messaging at scale for member and staff-facing institutions.</p>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;"><span class="pill">Churches</span><span class="pill">Schools</span><span class="pill">NGOs</span></div>
+            <span class="btn btn--ghost">Explore <span class="btn-arrow">→</span></span>
+          </div>
+
+          <div class="card card--accent reveal reveal-d2" onclick="navigate('products')" style="cursor:pointer" tabindex="0">
+            <div class="card__icon">📊</div>
+            <h3 class="card__title">Project Monitoring & Implementation</h3>
+            <p class="card__desc" style="margin-bottom:1rem;">End-to-end implementation support, change management, staff training, and live project monitoring for digital transformation initiatives.</p>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;"><span class="pill">All Sectors</span><span class="pill">Service</span></div>
+            <span class="btn btn--ghost">Our Approach <span class="btn-arrow">→</span></span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+      <div class="container">
+        <div class="stats-inner">
+          <div class="stat-item reveal"><span class="stat-num" data-count="500">0</span><span class="stat-lbl">Institutions Served</span></div>
+          <div class="stat-item reveal reveal-d1"><span class="stat-num" data-count="12">0</span><span class="stat-lbl">Years in Market</span></div>
+          <div class="stat-item reveal reveal-d2"><span class="stat-num">99.5%</span><span class="stat-lbl">Platform Uptime SLA</span></div>
+          <div class="stat-item reveal reveal-d3"><span class="stat-num">5</span><span class="stat-lbl">Industry Sectors</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INDUSTRIES -->
+    <section class="section section--white" aria-labelledby="h-industries">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <span class="tag tag--maroon">Sectors We Serve</span>
+          <h2 class="t-display-lg tc-secondary" id="h-industries">Built for the<br>Institutions That Matter</h2>
+          <p class="sub">Industry-specific configurations of a shared, scalable architecture. The same rigour — adapted for your context.</p>
+        </div>
+        <div class="industry-grid">
+          <div class="industry-card reveal reveal-d1" onclick="navigate('industries')" tabindex="0">
+            <div class="industry-card__icon">⛪</div>
+            <div class="industry-card__name">Churches</div>
+            <div class="industry-card__tag">Verified CMIS Platform</div>
+          </div>
+          <div class="industry-card reveal reveal-d2" onclick="navigate('industries')" tabindex="0">
+            <div class="industry-card__icon">🏫</div>
+            <div class="industry-card__name">Schools</div>
+            <div class="industry-card__tag">EMS + Custom Solutions</div>
+          </div>
+          <div class="industry-card reveal reveal-d3" onclick="navigate('industries')" tabindex="0">
+            <div class="industry-card__icon">🏢</div>
+            <div class="industry-card__name">Businesses</div>
+            <div class="industry-card__tag">Enterprise Suite</div>
+          </div>
+          <div class="industry-card reveal reveal-d4" onclick="navigate('industries')" tabindex="0">
+            <div class="industry-card__icon">🌍</div>
+            <div class="industry-card__name">NGOs</div>
+            <div class="industry-card__tag">Ops + Compliance</div>
+          </div>
+          <div class="industry-card reveal reveal-d5" onclick="navigate('industries')" tabindex="0">
+            <div class="industry-card__icon">🏛</div>
+            <div class="industry-card__name">Public Sector</div>
+            <div class="industry-card__tag">Government-Ready Systems</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY WISE -->
+    <section class="section section--warm" aria-labelledby="h-why">
+      <div class="container">
+        <div class="why-split">
+          <div>
+            <div class="section-header reveal">
+              <span class="tag tag--orange">Why WISE Consult</span>
+              <h2 class="t-display-lg tc-secondary" id="h-why">Designed for the<br>African Context</h2>
+              <p class="sub">We don't adapt foreign software. We build solutions that understand local institution structures, regulatory environments, and on-the-ground operational realities.</p>
+            </div>
+            <div class="why-features">
+              <div class="why-feat active reveal" tabindex="0">
+                <div class="why-feat__icon">🏗</div>
+                <div>
+                  <div class="why-feat__title">Modular Architecture</div>
+                  <p class="why-feat__desc">Start with what you need. Add modules as you scale. No forced bundles, no feature bloat you'll never use.</p>
+                </div>
+              </div>
+              <div class="why-feat reveal reveal-d1" tabindex="0">
+                <div class="why-feat__icon">🔒</div>
+                <div>
+                  <div class="why-feat__title">Compliance-First Design</div>
+                  <p class="why-feat__desc">Data Protection Act (Ghana), GDPR-aligned practices, and built-in audit trails from day one — not bolted on later.</p>
+                </div>
+              </div>
+              <div class="why-feat reveal reveal-d2" tabindex="0">
+                <div class="why-feat__icon">📞</div>
+                <div>
+                  <div class="why-feat__title">Embedded Implementation Support</div>
+                  <p class="why-feat__desc">We don't just deliver software. We train your team, manage data migration, and remain on-ground through go-live and beyond.</p>
+                </div>
+              </div>
+              <div class="why-feat reveal reveal-d3" tabindex="0">
+                <div class="why-feat__icon">🌍</div>
+                <div>
+                  <div class="why-feat__title">12 Years of African Institutional Experience</div>
+                  <p class="why-feat__desc">Deep operational knowledge of how West African institutions actually function — not how foreign frameworks assume they should.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="why-panel reveal reveal--right">
+            <div class="why-panel-stats">
+              <div class="why-panel-stat"><span class="why-panel-stat-n">500+</span><span class="why-panel-stat-l">Institutions</span></div>
+              <div class="why-panel-stat"><span class="why-panel-stat-n">99.5%</span><span class="why-panel-stat-l">Uptime SLA</span></div>
+              <div class="why-panel-stat"><span class="why-panel-stat-n">12 yrs</span><span class="why-panel-stat-l">In Market</span></div>
+            </div>
+            <div>
+              <p class="why-panel-quote">"WISE Consult didn't just give us software — they gave us a system our entire administration could actually use, starting from day one."</p>
+              <div class="why-panel-attr">
+                <div class="why-panel-av">EO</div>
+                <div>
+                  <div class="why-panel-name">Elder Osei-Bonsu</div>
+                  <div class="why-panel-role">Administrative Director, Grace Community Church, Accra</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA BAND -->
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-band__inner">
+          <div class="cta-band__text">
+            <h2>Ready to Modernise Your Institution?</h2>
+            <p>Talk to our team. Get a live demo tailored to your sector in under 30 minutes.</p>
+          </div>
+          <div class="cta-band__acts">
+            <span class="btn btn--white btn--lg" onclick="navigate('contact')">Request a Demo</span>
+            <span class="btn btn--ghost" onclick="navigate('contact')" style="color:#fff;">Or contact us <span class="btn-arrow">→</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-home -->
+
+
+  <!-- ══════════════════════════════════════
+       PAGE: VERIFIED CMIS
+  ══════════════════════════════════════ -->
+  <div id="page-cmis" class="page">
+
+    <section class="page-hero" aria-labelledby="h-cmis">
+      <div class="page-hero__grid" aria-hidden="true"></div>
+      <div class="container">
+        <div class="page-hero__inner">
+          <div>
+            <div class="cmis-badge"><span class="tag-dot"></span>Church-Sector Flagship Product</div>
+            <h1 class="cmis-hero-title" id="h-cmis">Verified Church<br>Management<br>Information System</h1>
+            <p class="cmis-hero-desc">One integrated platform for every dimension of church operations. Built to serve congregations of all sizes — from local assemblies to multinational denominations.</p>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem;">
+              <span class="btn btn--primary btn--lg" onclick="navigate('contact')">Request a CMIS Demo</span>
+              <span class="btn btn--outline-white">Download Overview</span>
+            </div>
+            <div class="cmis-mods">
+              <div class="cmis-mod"><div class="cmis-mod-icon">👥</div>Membership Management</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">🤝</div>Member Relationships (MRM)</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">💰</div>Finance & Administration</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">📣</div>Communication & Engagement</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">🛡</div>Data Protection & Compliance</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">🌐</div>Website & Digital Presence</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">🎓</div>Training & Implementation</div>
+              <div class="cmis-mod"><div class="cmis-mod-icon">📞</div>Ongoing Support</div>
+            </div>
+          </div>
+          <div>
+            <div class="member-card">
+              <div class="mc-header">
+                <span class="mc-title">Member Directory · Live</span>
+                <span class="mc-live">● Active</span>
+              </div>
+              <div class="mc-body">
+                <div class="mc-row">
+                  <div class="mc-av" style="background:var(--c-primary)">AK</div>
+                  <div><div class="mc-name">Akosua Mensah-Bonsu</div><div class="mc-role">Elder · Adult Ministry</div></div>
+                  <span class="mc-status" style="background:rgba(46,204,138,.1);color:var(--c-green)">Active</span>
+                </div>
+                <div class="mc-row">
+                  <div class="mc-av" style="background:var(--c-secondary)">KB</div>
+                  <div><div class="mc-name">Kwabena Boateng</div><div class="mc-role">Deacon · Finance Committee</div></div>
+                  <span class="mc-status" style="background:rgba(242,177,58,.1);color:var(--c-accent)">New</span>
+                </div>
+                <div class="mc-row">
+                  <div class="mc-av" style="background:var(--c-secondary-lt)">EA</div>
+                  <div><div class="mc-name">Efua Asante-Fordjour</div><div class="mc-role">Member · Youth Group</div></div>
+                  <span class="mc-status" style="background:rgba(46,204,138,.1);color:var(--c-green)">Active</span>
+                </div>
+                <div class="mc-row">
+                  <div class="mc-av" style="background:#7a1a1a">SA</div>
+                  <div><div class="mc-name">Samuel Agyeman-Prempeh</div><div class="mc-role">Treasurer · Admin Board</div></div>
+                  <span class="mc-status" style="background:rgba(232,96,26,.1);color:var(--c-primary)">Lead</span>
+                </div>
+                <div class="mc-row">
+                  <div class="mc-av" style="background:#5c2a00">NA</div>
+                  <div><div class="mc-name">Nana Adwoa Asiedu</div><div class="mc-role">Deaconess · Welfare Team</div></div>
+                  <span class="mc-status" style="background:rgba(46,204,138,.1);color:var(--c-green)">Active</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module Detail -->
+    <section class="section section--white" aria-labelledby="h-cmis-mods">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <span class="tag tag--maroon">Platform Modules</span>
+          <h2 class="t-display-lg tc-secondary" id="h-cmis-mods">Every Module Your Church Needs</h2>
+          <p class="sub">Verified CMIS is one product with deeply integrated modules — not separate tools bolted together. Every module shares the same data layer, ensuring consistency across your entire operation.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;">
+          <div class="card card--accent reveal"><div class="card__icon">👥</div><h3 class="card__title">Membership Management</h3><p class="card__desc">Complete member records, family units, attendance tracking, group assignments, and lifecycle management from visitor through to long-term member.</p></div>
+          <div class="card card--accent reveal reveal-d1"><div class="card__icon">🤝</div><h3 class="card__title">Member Relationship Management (MRM)</h3><p class="card__desc">Pastoral care workflows, follow-up scheduling, counselling records, and relationship mapping to ensure no member falls through the cracks.</p></div>
+          <div class="card card--accent reveal reveal-d2"><div class="card__icon">💰</div><h3 class="card__title">Finance & Administration</h3><p class="card__desc">Tithe and offering tracking, budget management, expense reporting, financial dashboards, and audit-ready record keeping aligned with local accounting standards.</p></div>
+          <div class="card card--accent reveal"><div class="card__icon">📣</div><h3 class="card__title">Communication & Engagement</h3><p class="card__desc">SMS, email, and push notification campaigns. Event announcements, sermon distribution, and automated pastoral communications at scale.</p></div>
+          <div class="card card--accent reveal reveal-d1"><div class="card__icon">🛡</div><h3 class="card__title">Data Protection & Compliance</h3><p class="card__desc">Built-in DPA (Ghana) compliance tools, consent management, data subject request handling, and audit trails. Privacy by design, not afterthought.</p></div>
+          <div class="card card--accent reveal reveal-d2"><div class="card__icon">🌐</div><h3 class="card__title">Website & Digital Presence</h3><p class="card__desc">An integrated church website platform linked directly to your CMIS data — events, sermons, giving portals, and member-facing content managed in one place.</p></div>
+          <div class="card card--accent reveal"><div class="card__icon">🎓</div><h3 class="card__title">Training & Implementation</h3><p class="card__desc">Structured onboarding: data migration, staff training, role-based access configuration, and a supervised go-live process with WISE Consult's team on site.</p></div>
+          <div class="card card--accent reveal reveal-d1"><div class="card__icon">📞</div><h3 class="card__title">Ongoing Support</h3><p class="card__desc">Dedicated account management, helpdesk access, platform updates, and quarterly reviews to ensure the system continues to serve your growing congregation.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CMIS CTA -->
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-band__inner">
+          <div class="cta-band__text">
+            <h2>See Verified CMIS in Action</h2>
+            <p>Book a live demo with a church-sector specialist — built around your denomination's specific needs.</p>
+          </div>
+          <div class="cta-band__acts">
+            <span class="btn btn--white btn--lg" onclick="navigate('contact')">Book a Demo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-cmis -->
+
+
+  <!-- ══════════════════════════════════════
+       PAGE: ALL PRODUCTS
+  ══════════════════════════════════════ -->
+  <div id="page-products" class="page">
+
+    <section class="page-hero" aria-labelledby="h-products-pg" style="padding-bottom:4rem;">
+      <div class="page-hero__grid" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1;text-align:center;">
+        <span class="tag tag--gold" style="margin-bottom:1rem;display:inline-flex;">Our Full Product Suite</span>
+        <h1 class="t-display-xl tc-white" id="h-products-pg" style="margin-bottom:1rem;">Enterprise-Grade<br>Solutions for Every Sector</h1>
+        <p style="font-size:1.05rem;color:rgba(255,255,255,0.58);max-width:540px;margin:0 auto;line-height:1.78;">Each WISE Consult product follows the same modular, scalable architecture — ensuring consistent quality, integration-ready design, and long-term extensibility.</p>
+      </div>
+    </section>
+
+    <section class="section section--warm">
+      <div class="container">
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <div class="prod-card reveal">
+            <div class="card__icon prod-card__icon" style="background:rgba(74,12,12,0.08);">⛪</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+                <h2 class="t-display-sm tc-secondary">Verified CMIS</h2>
+                <span class="tag tag--maroon">Church Sector</span><span class="tag tag--orange">Flagship</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1.25rem;">The definitive church management platform. One system integrating membership, finance, communications, compliance, and digital presence. Modules include: Membership Management, MRM, Finance & Administration, Communication & Engagement, Data Protection, Website & Digital Presence, Training, and Ongoing Support.</p>
+              <span class="btn btn--primary" onclick="navigate('cmis')">Explore Verified CMIS →</span>
+            </div>
+          </div>
+
+          <div class="prod-card reveal">
+            <div class="card__icon prod-card__icon">🏢</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+                <h2 class="t-display-sm tc-secondary">Enterprise Management System</h2>
+                <span class="tag tag--maroon">Multi-Sector</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1rem;">Modular institutional management for schools, businesses, and civil society organisations. Covers human resources, operations management, reporting and dashboards, governance workflows, and document management. Configurable per sector without custom development.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">Schools</span><span class="pill">Businesses</span><span class="pill">NGOs</span><span class="pill">Public Sector</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Request a Demo</span>
+            </div>
+          </div>
+
+          <div class="prod-card reveal">
+            <div class="card__icon prod-card__icon">📱</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+                <h2 class="t-display-sm tc-secondary">Mobile & Web Application Development</h2>
+                <span class="tag tag--orange">Custom Build</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1rem;">Bespoke application development — from native iOS/Android apps to progressive web applications and web portals. Requirements-led, not template-driven. We design, build, test, deploy, and maintain the application within an agreed SLA framework.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">Native Mobile</span><span class="pill">PWA</span><span class="pill">Web Portals</span><span class="pill">All Sectors</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Discuss Your Project</span>
+            </div>
+          </div>
+
+          <div class="prod-card reveal">
+            <div class="card__icon prod-card__icon">🛡</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+                <h2 class="t-display-sm tc-secondary">Data Protection & Compliance Services</h2>
+                <span class="tag tag--maroon">Advisory</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1rem;">Comprehensive data governance and compliance advisory. Services cover DPA (Ghana) compliance audits, GDPR-alignment assessments, data protection policy drafting, Data Protection Officer (DPO) outsourcing, staff training, and incident response planning.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">All Sectors</span><span class="pill">DPA Ghana</span><span class="pill">GDPR-Aligned</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Book a Consultation</span>
+            </div>
+          </div>
+
+          <div class="prod-card reveal">
+            <div class="card__icon prod-card__icon">📡</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+                <h2 class="t-display-sm tc-secondary">Communication Platforms</h2>
+                <span class="tag tag--maroon">Multi-Channel</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1rem;">Institutional-grade communication infrastructure: SMS broadcast, transactional email, push notification delivery, and in-app messaging. Supports automated workflow triggers, segmented audience targeting, campaign scheduling, and delivery analytics.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">SMS</span><span class="pill">Email</span><span class="pill">Push</span><span class="pill">In-App</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Get Started</span>
+            </div>
+          </div>
+
+          <div class="prod-card reveal">
+            <div class="card__icon prod-card__icon">📊</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+                <h2 class="t-display-sm tc-secondary">Project Monitoring & Implementation Services</h2>
+                <span class="tag tag--maroon">Service</span>
+              </div>
+              <p class="card__desc" style="margin-bottom:1rem;">End-to-end implementation support for digital transformation projects. Covers project scoping and planning, stakeholder change management, data migration oversight, staff training design and delivery, go-live coordination, and post-launch monitoring.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">All Sectors</span><span class="pill">Change Management</span><span class="pill">Training</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Discuss Your Project</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-band__inner">
+          <div class="cta-band__text">
+            <h2>Not Sure Which Product Fits?</h2>
+            <p>Our team will assess your institution's needs and recommend the right solution.</p>
+          </div>
+          <div class="cta-band__acts">
+            <span class="btn btn--white btn--lg" onclick="navigate('contact')">Talk to an Advisor</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-products -->
+
+
+  <!-- ══════════════════════════════════════
+       PAGE: INDUSTRIES
+  ══════════════════════════════════════ -->
+  <div id="page-industries" class="page">
+
+    <section class="page-hero" aria-labelledby="h-ind-pg" style="padding-bottom:4rem;">
+      <div class="page-hero__grid" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1;text-align:center;">
+        <span class="tag tag--gold" style="margin-bottom:1rem;display:inline-flex;">Sectors We Serve</span>
+        <h1 class="t-display-xl tc-white" id="h-ind-pg" style="margin-bottom:1rem;">Industry-Specific Solutions.<br>Shared Architecture.</h1>
+        <p style="font-size:1.05rem;color:rgba(255,255,255,0.58);max-width:520px;margin:0 auto;line-height:1.78;">One platform foundation. Five industry configurations. Deep contextual knowledge of how each institution type actually operates.</p>
+      </div>
+    </section>
+
+    <section class="section section--warm">
+      <div class="container">
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <div class="ind-card reveal" style="--ind-color:#4A0C0C;">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c-secondary);border-radius:var(--r-lg) 0 0 var(--r-lg);"></div>
+            <div class="ind-card__emoji">⛪</div>
+            <div>
+              <h2 class="t-display-sm tc-secondary" style="margin-bottom:.5rem;">Churches & Denominations</h2>
+              <p class="card__desc" style="margin-bottom:1rem;">The definitive solution for faith communities of all sizes — from local assemblies to multinational denominations. Powered by Verified CMIS, delivering integrated membership management, pastoral care, finance, communications, compliance, and digital presence in one unified platform. Supports multi-campus and denominational hierarchy structures.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">Local Churches</span><span class="pill">Denominations</span><span class="pill">Multi-Campus</span></div>
+              <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                <span class="btn btn--primary" onclick="navigate('cmis')">Explore Verified CMIS</span>
+                <span class="btn btn--outline" onclick="navigate('contact')">Book a Demo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ind-card reveal" style="">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c-primary);border-radius:var(--r-lg) 0 0 var(--r-lg);"></div>
+            <div class="ind-card__emoji">🏫</div>
+            <div>
+              <h2 class="t-display-sm tc-secondary" style="margin-bottom:.5rem;">Schools & Educational Institutions</h2>
+              <p class="card__desc" style="margin-bottom:1rem;">Scalable management systems for basic schools through tertiary institutions. Modules include student records management, staff administration, academic reporting, parent communications, and compliance management. Adaptable to Ghana Education Service requirements and independent institution structures.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">Basic Schools</span><span class="pill">SHS</span><span class="pill">Tertiary</span><span class="pill">Private Institutions</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Request a Demo</span>
+            </div>
+          </div>
+
+          <div class="ind-card reveal" style="">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c-accent);border-radius:var(--r-lg) 0 0 var(--r-lg);"></div>
+            <div class="ind-card__emoji">🏢</div>
+            <div>
+              <h2 class="t-display-sm tc-secondary" style="margin-bottom:.5rem;">Businesses & Corporate Organisations</h2>
+              <p class="card__desc" style="margin-bottom:1rem;">Enterprise management infrastructure for SMEs through large corporations operating in West Africa. Covers operational workflows, HR and payroll integration, compliance management, digital transformation strategy, and custom application development aligned with local market requirements.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">SMEs</span><span class="pill">Corporates</span><span class="pill">Startups</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Speak to Our Team</span>
+            </div>
+          </div>
+
+          <div class="ind-card reveal" style="">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c-green);border-radius:var(--r-lg) 0 0 var(--r-lg);"></div>
+            <div class="ind-card__emoji">🌍</div>
+            <div>
+              <h2 class="t-display-sm tc-secondary" style="margin-bottom:.5rem;">NGOs & Civil Society Organisations</h2>
+              <p class="card__desc" style="margin-bottom:1rem;">Operational and compliance infrastructure for development sector organisations. Covers beneficiary management, programme monitoring and evaluation, donor reporting, data protection compliance (critical for organisations handling vulnerable populations), and communications management.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">INGOs</span><span class="pill">Local NGOs</span><span class="pill">Foundations</span><span class="pill">CBOs</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Get in Touch</span>
+            </div>
+          </div>
+
+          <div class="ind-card reveal" style="">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:#818cf8;border-radius:var(--r-lg) 0 0 var(--r-lg);"></div>
+            <div class="ind-card__emoji">🏛</div>
+            <div>
+              <h2 class="t-display-sm tc-secondary" style="margin-bottom:.5rem;">Public Sector & Government Institutions</h2>
+              <p class="card__desc" style="margin-bottom:1rem;">Government-ready management systems built for accountability, auditability, and scale. Supports citizen data management, inter-agency integration requirements, procurement-aligned delivery, and mandatory DPA compliance. Designed to withstand public sector scrutiny and parliamentary reporting requirements.</p>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;"><span class="pill">MDAs</span><span class="pill">MMDAs</span><span class="pill">SOEs</span><span class="pill">Regulatory Bodies</span></div>
+              <span class="btn btn--outline" onclick="navigate('contact')">Contact Our Public Sector Team</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-band__inner">
+          <div class="cta-band__text">
+            <h2>Find Your Industry Solution</h2>
+            <p>Speak with a specialist who understands your sector inside and out.</p>
+          </div>
+          <div class="cta-band__acts">
+            <span class="btn btn--white btn--lg" onclick="navigate('contact')">Request a Demo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-industries -->
+
+
+  <!-- ══════════════════════════════════════
+       PAGE: ABOUT
+  ══════════════════════════════════════ -->
+  <div id="page-about" class="page">
+
+    <section class="about-hero" aria-labelledby="h-about">
+      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:44px 44px;" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1;">
+        <span class="tag tag--gold" style="margin-bottom:1.25rem;display:inline-flex;">Who We Are</span>
+        <h1 class="t-display-xl tc-white" id="h-about" style="margin-bottom:1.25rem;max-width:680px;margin-inline:auto;">Building the Digital Infrastructure for African Institutions</h1>
+        <p style="font-size:1.1rem;color:rgba(255,255,255,0.58);max-width:580px;margin:0 auto;line-height:1.8;">WISE Consult is an enterprise technology firm with over 12 years of specialised experience delivering management systems, digital transformation, and compliance services to institutions across West Africa.</p>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-strip">
+      <div class="container">
+        <div class="stats-inner">
+          <div class="stat-item reveal"><span class="stat-num" data-count="500">0</span><span class="stat-lbl">Institutions Served</span></div>
+          <div class="stat-item reveal reveal-d1"><span class="stat-num" data-count="12">0</span><span class="stat-lbl">Years in Market</span></div>
+          <div class="stat-item reveal reveal-d2"><span class="stat-num">5</span><span class="stat-lbl">Industry Sectors</span></div>
+          <div class="stat-item reveal reveal-d3"><span class="stat-num">99.5%</span><span class="stat-lbl">Platform Uptime SLA</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mission -->
+    <section class="section section--white" aria-labelledby="h-mission">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-bottom:5rem;">
+          <div class="reveal">
+            <span class="tag tag--orange" style="margin-bottom:1rem;display:inline-flex;">Our Mission</span>
+            <h2 class="t-display-lg tc-secondary" id="h-mission" style="margin-bottom:1rem;">Enabling institutional excellence through intelligent systems</h2>
+            <p class="t-body-lg tc-muted" style="margin-bottom:1.25rem;">We exist to close the gap between the operational complexity of African institutions and the management infrastructure they deserve. Our work begins where generic software solutions end.</p>
+            <p class="t-body tc-muted">We are not a software reseller. We are not a consulting firm that builds generic solutions. We are a specialised technology organisation with deep domain expertise in the sectors we serve — expertise earned through years of on-the-ground implementation experience across West Africa.</p>
+          </div>
+          <div class="reveal reveal--right" style="background:linear-gradient(140deg,var(--c-secondary) 0%,var(--c-secondary-dk) 100%);border-radius:var(--r-xl);padding:3rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px);background-size:36px 36px;" aria-hidden="true"></div>
+            <div style="font-family:var(--font-display);font-size:5rem;font-weight:700;color:rgba(255,255,255,0.06);line-height:1;margin-bottom:1rem;position:relative;z-index:1;">"</div>
+            <p style="font-family:var(--font-display);font-size:1.25rem;font-style:italic;line-height:1.6;color:rgba(255,255,255,0.8);margin-bottom:1.5rem;position:relative;z-index:1;">The institutions that shape communities — churches, schools, civil society — deserve the same quality of digital infrastructure that global enterprises take for granted.</p>
+            <p style="font-size:0.78rem;color:rgba(255,255,255,0.36);letter-spacing:0.07em;text-transform:uppercase;position:relative;z-index:1;">WISE Consult — Founding Principle</p>
+          </div>
+        </div>
+
+        <!-- Values -->
+        <div class="section-header section-header--center reveal">
+          <span class="tag tag--maroon">Our Values</span>
+          <h2 class="t-display-lg tc-secondary">What Guides Everything We Build</h2>
+        </div>
+        <div class="values-grid">
+          <div class="value-card reveal"><div class="value-num">01</div><div class="value-title">Context First</div><p class="t-body-sm tc-muted">Every solution is designed from a deep understanding of the specific sector, regulatory environment, and operational culture of the institution we serve.</p></div>
+          <div class="value-card reveal reveal-d1"><div class="value-num">02</div><div class="value-title">Long-Term Partnership</div><p class="t-body-sm tc-muted">We measure success not at go-live, but at year three — when the system has grown with the institution and continues to deliver measurable value.</p></div>
+          <div class="value-card reveal reveal-d2"><div class="value-num">03</div><div class="value-title">Data Integrity</div><p class="t-body-sm tc-muted">Every platform we build treats institutional data as a strategic asset — secured, compliant, and structured for long-term analytical value.</p></div>
+          <div class="value-card reveal"><div class="value-num">04</div><div class="value-title">Institutional Respect</div><p class="t-body-sm tc-muted">We understand the cultures, governance structures, and sensitivities of the organisations we serve. Relationships are built on trust, not just contracts.</p></div>
+          <div class="value-card reveal reveal-d1"><div class="value-num">05</div><div class="value-title">Purposeful Technology</div><p class="t-body-sm tc-muted">We do not build technology for its own sake. Every feature, every module, every integration must serve a clear institutional need — nothing more, nothing less.</p></div>
+          <div class="value-card reveal reveal-d2"><div class="value-num">06</div><div class="value-title">African Excellence</div><p class="t-body-sm tc-muted">We hold our work to global enterprise standards while remaining deeply rooted in the realities, potential, and pride of African institutional life.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="section section--warm" aria-labelledby="h-timeline">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;">
+          <div class="reveal">
+            <span class="tag tag--orange" style="margin-bottom:1rem;display:inline-flex;">Our Journey</span>
+            <h2 class="t-display-lg tc-secondary" id="h-timeline" style="margin-bottom:2rem;">12 Years Building<br>for Africa</h2>
+            <p class="t-body tc-muted">From our founding in Accra to serving 500+ institutions across West Africa, every step has been guided by a singular purpose: giving African institutions the management infrastructure they deserve.</p>
+          </div>
+          <div class="reveal reveal--right">
+            <div class="timeline">
+              <div class="timeline-item"><div class="timeline-year">2012</div><div class="timeline-title">Founded in Accra, Ghana</div><div class="timeline-desc">WISE Consult was established with a focus on management systems for faith-based institutions across Ghana.</div></div>
+              <div class="timeline-item"><div class="timeline-year">2015</div><div class="timeline-title">Launch of Verified CMIS</div><div class="timeline-desc">Our flagship church management platform launched, serving its first 50 congregations in Greater Accra and Ashanti regions.</div></div>
+              <div class="timeline-item"><div class="timeline-year">2018</div><div class="timeline-title">Expansion to Schools & NGOs</div><div class="timeline-desc">The Enterprise Management System launched, extending WISE Consult's reach into the education and civil society sectors.</div></div>
+              <div class="timeline-item"><div class="timeline-year">2021</div><div class="timeline-title">Verified Group Membership</div><div class="timeline-desc">WISE Consult became a member of the Verified Group, expanding service capabilities and institutional reach across West Africa.</div></div>
+              <div class="timeline-item"><div class="timeline-year">2024</div><div class="timeline-title">500+ Institutions Milestone</div><div class="timeline-desc">Crossed 500 active institutional clients, including churches, schools, businesses, NGOs, and public sector bodies.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    
+
+    <!-- Verified Group -->
+    <section class="section section--dark" aria-labelledby="h-group">
+      <div class="container" style="text-align:center;">
+        <span class="tag tag--white" style="margin-bottom:1rem;display:inline-flex;">Our Parent Group</span>
+        <h2 class="t-display-lg tc-white" id="h-group" style="margin-bottom:1rem;">The Verified Group</h2>
+        <p style="font-size:1.05rem;color:rgba(255,255,255,0.58);max-width:560px;margin:0 auto 2.5rem;line-height:1.8;">WISE Consult operates as a member of the Verified Group — a consortium of specialised firms delivering technology, advisory, and compliance solutions to institutions across Africa. Group membership provides our clients with access to a broader ecosystem of institutional expertise.</p>
+        <span class="btn btn--outline-white btn--lg">Learn About the Verified Group →</span>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-band__inner">
+          <div class="cta-band__text"><h2>Work With Us</h2><p>Whether you're looking for a management system, compliance advisory, or a long-term technology partner.</p></div>
+          <div class="cta-band__acts"><span class="btn btn--white btn--lg" onclick="navigate('contact')">Get in Touch</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-about -->
+
+
+  <!-- ══════════════════════════════════════
+       PAGE: CONTACT
+  ══════════════════════════════════════ -->
+  <div id="page-contact" class="page">
+
+    <section class="page-hero" style="padding-bottom:4rem;" aria-labelledby="h-contact">
+      <div class="page-hero__grid" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1;text-align:center;">
+        <span class="tag tag--gold" style="margin-bottom:1rem;display:inline-flex;">Get in Touch</span>
+        <h1 class="t-display-xl tc-white" id="h-contact" style="margin-bottom:1rem;">Request a Demo or<br>Start a Conversation</h1>
+        <p style="font-size:1.05rem;color:rgba(255,255,255,0.58);max-width:480px;margin:0 auto;line-height:1.78;">We'll respond within one business day. No automated sales sequences — a real conversation with a sector specialist.</p>
+      </div>
+    </section>
+
+    <section class="section section--warm">
+      <div class="container">
+        <div class="contact-layout">
+
+          <div class="contact-info reveal reveal--left">
+            <div style="position:relative;z-index:1;">
+              <h2 class="t-display-sm" style="color:#fff;margin-bottom:1.5rem;">Contact Information</h2>
+              <div class="contact-det">
+                <div class="contact-det-icon">📍</div>
+                <div><div class="contact-det-lbl">Office</div><div class="contact-det-val">Accra, Ghana<br>West Africa</div></div>
+              </div>
+              <div class="contact-det">
+                <div class="contact-det-icon">✉</div>
+                <div><div class="contact-det-lbl">Email</div><div class="contact-det-val">hello@wiseconsult.com.gh</div></div>
+              </div>
+              <div class="contact-det">
+                <div class="contact-det-icon">📞</div>
+                <div><div class="contact-det-lbl">Phone</div><div class="contact-det-val">+233 (0) 30 000 0000</div></div>
+              </div>
+              <div class="contact-det">
+                <div class="contact-det-icon">🕐</div>
+                <div><div class="contact-det-lbl">Office Hours</div><div class="contact-det-val">Mon–Fri, 8:00am – 5:00pm GMT</div></div>
+              </div>
+              <div style="margin-top:1.75rem;">
+                <div class="contact-det-lbl" style="margin-bottom:.75rem;">A Member Of</div>
+                <div class="footer-member" style="display:inline-flex;">Member of the <strong>Verified Group</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-wrap reveal">
+            <h2 class="t-display-sm tc-secondary" style="margin-bottom:.4rem;">Request a Demo or Enquiry</h2>
+            <p class="t-body-sm tc-muted" style="margin-bottom:2rem;">Fill in your details and we'll be in touch within one business day.</p>
+            <form id="demoForm" onsubmit="submitForm(event)" novalidate>
+              <div class="form-grid">
+                <div class="form-group"><label for="firstName">First Name <span style="color:var(--c-primary)">*</span></label><input class="form-control" type="text" id="firstName" placeholder="Kwame" required autocomplete="given-name"></div>
+                <div class="form-group"><label for="lastName">Last Name <span style="color:var(--c-primary)">*</span></label><input class="form-control" type="text" id="lastName" placeholder="Asante" required autocomplete="family-name"></div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label for="email">Work Email <span style="color:var(--c-primary)">*</span></label><input class="form-control" type="email" id="email" placeholder="you@institution.org" required autocomplete="email"></div>
+                <div class="form-group"><label for="phone">Phone Number</label><input class="form-control" type="tel" id="phone" placeholder="+233 ..." autocomplete="tel"></div>
+              </div>
+              <div class="form-group"><label for="org">Organisation Name <span style="color:var(--c-primary)">*</span></label><input class="form-control" type="text" id="org" placeholder="Your institution's name" required></div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="sector">Sector <span style="color:var(--c-primary)">*</span></label>
+                  <select class="form-control" id="sector" required>
+                    <option value="" disabled selected>Select your sector</option>
+                    <option value="church">Church / Religious Organisation</option>
+                    <option value="school">School / Educational Institution</option>
+                    <option value="business">Business / Corporate</option>
+                    <option value="ngo">NGO / Civil Society</option>
+                    <option value="public">Public Sector / Government</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="interest">Product of Interest</label>
+                  <select class="form-control" id="interest">
+                    <option value="" disabled selected>Select a product</option>
+                    <option value="cmis">Verified CMIS</option>
+                    <option value="ems">Enterprise Management System</option>
+                    <option value="apps">Mobile & Web Applications</option>
+                    <option value="data">Data Protection & Compliance</option>
+                    <option value="comms">Communication Platforms</option>
+                    <option value="impl">Implementation Services</option>
+                    <option value="unsure">Not sure yet</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label for="message">Tell Us About Your Needs</label><textarea class="form-control" id="message" placeholder="Briefly describe your institution and what you're looking to achieve..."></textarea></div>
+              <button type="submit" class="btn btn--primary btn--lg" style="width:100%;justify-content:center;">Submit Request →</button>
+              <p class="t-caption tc-light" style="text-align:center;margin-top:1rem;">By submitting you agree to our <a href="#" style="color:var(--c-primary)">Privacy Policy</a>. We will not share your data with third parties.</p>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /page-contact -->
+
+</main>
+
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__main">
+      <div>
+        <div class="footer-logo">WISE<span>.</span></div>
+        <div class="footer-tag">Enterprise Management Platform</div>
+        <p class="footer-desc">WISE Consult delivers enterprise-grade management systems, digital infrastructure, and compliance services for institutions across Africa.</p>
+        <div class="footer-member">Member of the <strong>Verified Group</strong></div>
+      </div>
+      <div>
+        <div class="footer-col-title">Products</div>
+        <ul class="footer-links">
+          <li><span class="footer-link" onclick="navigate('cmis')">Verified CMIS</span></li>
+          <li><span class="footer-link" onclick="navigate('products')">Enterprise Management</span></li>
+          <li><span class="footer-link" onclick="navigate('products')">Mobile & Web Apps</span></li>
+          <li><span class="footer-link" onclick="navigate('products')">Communication Platforms</span></li>
+          <li><span class="footer-link" onclick="navigate('products')">Data Protection</span></li>
+          <li><span class="footer-link" onclick="navigate('products')">Implementation Services</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Industries</div>
+        <ul class="footer-links">
+          <li><span class="footer-link" onclick="navigate('industries')">Churches</span></li>
+          <li><span class="footer-link" onclick="navigate('industries')">Schools</span></li>
+          <li><span class="footer-link" onclick="navigate('industries')">Businesses</span></li>
+          <li><span class="footer-link" onclick="navigate('industries')">NGOs</span></li>
+          <li><span class="footer-link" onclick="navigate('industries')">Public Sector</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><span class="footer-link" onclick="navigate('about')">About Us</span></li>
+          <li><span class="footer-link" onclick="navigate('about')">The Verified Group</span></li>
+          <li><span class="footer-link" onclick="navigate('contact')">Contact</span></li>
+          <li><span class="footer-link" onclick="navigate('contact')">Request a Demo</span></li>
+          <li><a class="footer-link" href="#">Careers</a></li>
+          <li><a class="footer-link" href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p class="footer-copy">© 2025 WISE Consult. A Member of the Verified Group. All rights reserved.</p>
+      <nav class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Data Protection</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ─── SPA ROUTER ─── */
+const PAGES = ['home','cmis','products','industries','about','contact'];
+let currentPage = 'home';
+
+function navigate(pageId) {
+  if (!PAGES.includes(pageId)) return;
+  const sameP = pageId === currentPage;
+
+  // Hide all
+  PAGES.forEach(p => {
+    const el = document.getElementById('page-' + p);
+    if (el) el.classList.remove('active');
+  });
+
+  // Show target
+  const target = document.getElementById('page-' + pageId);
+  if (!target) return;
+  target.classList.add('active', 'page-enter');
+  setTimeout(() => target.classList.remove('page-enter'), 550);
+
+  currentPage = pageId;
+  history.pushState({ page: pageId }, '', '#' + pageId);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  setTimeout(runReveal, 80);
+  updateNavActive(pageId);
+}
+
+window.addEventListener('popstate', e => {
+  const p = e.state?.page || 'home';
+  navigate(p);
+});
+
+function initFromHash() {
+  const h = window.location.hash.replace('#', '');
+  navigate(PAGES.includes(h) ? h : 'home');
+}
+
+function updateNavActive(pageId) {
+  document.querySelectorAll('.nav__link').forEach(l => l.classList.remove('active-link'));
+  const map = { home:'Home', cmis:'Products', products:'Products', industries:'Industries', about:'About', contact:'' };
+  if (!map[pageId]) return;
+  document.querySelectorAll('.nav__link').forEach(l => {
+    if (l.textContent.trim().startsWith(map[pageId])) l.classList.add('active-link');
+  });
+}
+
+/* ─── MOBILE NAV ─── */
+let mobOpen = false;
+function toggleMob() {
+  mobOpen = !mobOpen;
+  document.getElementById('mobNav').classList.toggle('open', mobOpen);
+  document.getElementById('hamburger').classList.toggle('open', mobOpen);
+  document.getElementById('hamburger').setAttribute('aria-expanded', mobOpen);
+  document.body.style.overflow = mobOpen ? 'hidden' : '';
+}
+function closeMob() {
+  mobOpen = false;
+  document.getElementById('mobNav').classList.remove('open');
+  const btn = document.getElementById('hamburger');
+  btn.classList.remove('open');
+  btn.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+document.addEventListener('click', e => {
+  if (mobOpen && !e.target.closest('.mob-nav') && !e.target.closest('#hamburger')) closeMob();
+});
+document.getElementById('mobNav').addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeMob();
+});
+
+/* ─── NAV SCROLL ─── */
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backTop').classList.toggle('vis', window.scrollY > 420);
+}, { passive: true });
+
+/* ─── INTERSECTION OBSERVER — SCROLL REVEALS ─── */
+let revealObserver;
+function runReveal() {
+  const els = document.querySelectorAll('#page-' + currentPage + ' .reveal:not(.in-view)');
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          // Trigger counter if applicable
+          const numEl = entry.target.querySelector('[data-count]') || (entry.target.hasAttribute('data-count') ? entry.target : null);
+          if (numEl) animateCounter(numEl);
+          entry.target.querySelectorAll('[data-count]').forEach(animateCounter);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
+  }
+  els.forEach(el => revealObserver.observe(el));
+
+  // Also observe counter elements directly
+  document.querySelectorAll('#page-' + currentPage + ' [data-count]:not(.counted)').forEach(el => {
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { animateCounter(el); obs.disconnect(); }
+    }, { threshold: 0.3 });
+    obs.observe(el);
+  });
+}
+
+/* ─── ANIMATED NUMBER COUNTER ─── */
+function animateCounter(el) {
+  if (el.classList.contains('counted')) return;
+  el.classList.add('counted');
+  const target = parseInt(el.dataset.count, 10);
+  const suffix = el.dataset.suffix || '+';
+  const duration = 1800;
+  const start = performance.now();
+  function step(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = Math.round(eased * target);
+    el.textContent = val + (progress < 1 ? '' : suffix);
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ─── WHY FEATURES INTERACTION ─── */
+document.addEventListener('mouseover', e => {
+  const feat = e.target.closest('.why-feat');
+  if (!feat) return;
+  document.querySelectorAll('.why-feat').forEach(f => f.classList.remove('active'));
+  feat.classList.add('active');
+});
+
+/* ─── KEYBOARD NAV FOR CARDS ─── */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target;
+  if (el.classList.contains('industry-card') || el.classList.contains('why-feat')) {
+    el.click();
+    e.preventDefault();
+  }
+});
+
+/* ─── FORM SUBMISSION ─── */
+function submitForm(e) {
+  e.preventDefault();
+  const form = e.target;
+  const required = form.querySelectorAll('[required]');
+  let valid = true;
+  required.forEach(f => {
+    f.style.borderColor = '';
+    if (!f.value.trim()) { f.style.borderColor = '#ef4444'; valid = false; }
+  });
+  if (!valid) { showToast('⚠ Please fill in all required fields.', 'error'); return; }
+  const emailEl = form.querySelector('#email');
+  if (emailEl && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) {
+    emailEl.style.borderColor = '#ef4444';
+    showToast('⚠ Please enter a valid email address.', 'error');
+    return;
+  }
+  const btn = form.querySelector('[type="submit"]');
+  const orig = btn.innerHTML;
+  btn.innerHTML = 'Submitting…'; btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '✓ Request Received';
+    btn.style.background = '#2ECC8A';
+    showToast('✓ Your request has been received. We\'ll be in touch within one business day.');
+    setTimeout(() => {
+      form.reset();
+      btn.innerHTML = orig;
+      btn.style.background = '';
+      btn.disabled = false;
+    }, 3500);
+  }, 1400);
+}
+
+/* ─── TOAST ─── */
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = type === 'error' ? '#ef4444' : 'var(--c-primary)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4800);
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  initFromHash();
+  runReveal();
+});
+initFromHash();
+setTimeout(runReveal, 250);
+</script>
+
+</body>
+</html>
